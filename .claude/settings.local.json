@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx skills *)",
+      "Bash(npx next *)",
+      "Bash(taskkill //PID 25980 //F)"
+    ]
+  }
+}

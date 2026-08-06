@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="max-w-7xl"><div className="skeleton-card h-24" /><div className="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-5 mt-5"><div className="skeleton-card h-[620px]" /><div className="skeleton-card h-96" /></div></div>; }

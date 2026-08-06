@@ -1,0 +1,12 @@
+# Local build artifacts. Vercel builds the application remotely.
+.next
+.next-stale-cache
+node_modules
+
+# Local-only databases, secrets, diagnostics and archives.
+.env.local
+data.db
+data.db-*
+*.log
+*.zip
+*.pdf

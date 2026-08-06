@@ -1,0 +1,25 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Copy, Library, Plus, Trash2 } from 'lucide-react';
+import { useToast } from '@/components/ToastProvider';
+
+const BUILT_INS = [
+  { id: 'builtin-1', name: 'Giá trị nhanh', category: 'Giá trị', tone: 'Chuyên nghiệp', content: 'Một mẹo ngắn dành cho khách hàng của bạn:\n\n{{tip}}\n\nLưu lại để áp dụng hôm nay. Bạn đang gặp vấn đề nào?', tags: 'giá trị,educational' },
+  { id: 'builtin-2', name: 'Câu chuyện thương hiệu', category: 'Câu chuyện', tone: 'Gần gũi', content: 'Đằng sau {{product}} là một câu chuyện ít người biết...\n\n{{story}}\n\nBạn muốn biết thêm điều gì?', tags: 'story,brand' },
+  { id: 'builtin-3', name: 'Ưu đãi có CTA', category: 'Chuyển đổi', tone: 'Rõ ràng', content: '{{offer}}\n\nLợi ích dành cho bạn: {{benefit}}\n\nNhắn tin để được tư vấn.', tags: 'offer,cta' },
+];
+
+export default function TemplatesPage() {
+  const { toast } = useToast();
+  const [saved, setSaved] = useState([]);
+  const [form, setForm] = useState({ name: '', category: 'general', tone: '', content: '', tags: '' });
+  const templates = useMemo(() => [...BUILT_INS, ...saved], [saved]);
+  const load = () => fetch('/api/templates').then(response => response.json()).then(data => setSaved(Array.isArray(data) ? data : [])).catch(() => {});
+  useEffect(() => { load(); }, []);
+  const save = async event => { event.preventDefault(); try { const response = await fetch('/api/templates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, tags: form.tags.split(',').map(tag => tag.trim()).filter(Boolean) }) }); const data = await response.json(); if (!response.ok || data.error) throw new Error(data.error || 'Không thể lưu template'); setSaved(current => [data, ...current]); setForm({ name: '', category: 'general', tone: '', content: '', tags: '' }); toast('Đã lưu template.', 'success'); } catch (error) { toast(error.message, 'error'); } };
+  const remove = async id => { if (typeof id !== 'number') return; const response = await fetch(`/api/templates?id=${id}`, { method: 'DELETE' }); if (response.ok) setSaved(current => current.filter(template => template.id !== id)); };
+  const copy = template => { navigator.clipboard?.writeText(template.content); toast('Đã sao chép nội dung template.', 'success'); };
+  return <div className="max-w-6xl animate-fadeIn"><div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6"><div><p className="eyebrow">Template library</p><h1 className="page-title">Thư viện nội dung theo ngành</h1><p className="page-subtitle">Mẫu có sẵn để bắt đầu nhanh, mẫu riêng để đội ngũ dùng nhất quán.</p></div><Link href="/create" className="btn-primary"><Plus size={16} /> Tạo bài từ template</Link></div><div className="grid lg:grid-cols-[1fr_360px] gap-5"><section className="grid md:grid-cols-2 gap-3">{templates.map(template => <article className="card" key={template.id}><div className="flex items-start justify-between gap-2"><div><span className="badge bg-primary-900/30 text-primary-300">{template.category || 'general'}</span><h2 className="text-base font-semibold text-white mt-3">{template.name}</h2></div><Library size={17} className="text-dark-500" /></div><p className="text-[11px] text-dark-500 mt-2">{template.tone || 'Không quy định tone'}</p><p className="text-xs text-dark-300 mt-4 whitespace-pre-wrap line-clamp-6">{template.content}</p><div className="flex items-center gap-2 mt-4"><button className="btn-secondary text-xs" onClick={() => copy(template)}><Copy size={13} /> Sao chép</button>{typeof template.id === 'number' && <button className="icon-button ml-auto" onClick={() => remove(template.id)} aria-label="Xóa template"><Trash2 size={14} /></button>}</div></article>)}</section><form className="card h-fit" onSubmit={save}><p className="eyebrow text-violet-300">Template riêng</p><h2 className="text-lg font-semibold text-white mt-1">Lưu mẫu mới</h2><div className="space-y-3 mt-5"><input className="input-field w-full" placeholder="Tên template" required value={form.name} onChange={event => setForm(current => ({ ...current, name: event.target.value }))} /><div className="grid grid-cols-2 gap-2"><input className="input-field" placeholder="Nhóm" value={form.category} onChange={event => setForm(current => ({ ...current, category: event.target.value }))} /><input className="input-field" placeholder="Tone" value={form.tone} onChange={event => setForm(current => ({ ...current, tone: event.target.value }))} /></div><textarea className="textarea-field w-full" rows={9} placeholder="Nội dung template..." required value={form.content} onChange={event => setForm(current => ({ ...current, content: event.target.value }))} /><input className="input-field w-full" placeholder="Tags, cách nhau bằng dấu phẩy" value={form.tags} onChange={event => setForm(current => ({ ...current, tags: event.target.value }))} /><button className="btn-primary w-full" type="submit"><Plus size={15} /> Lưu template</button></div></form></div></div>;
+}

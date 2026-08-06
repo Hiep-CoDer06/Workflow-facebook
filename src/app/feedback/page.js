@@ -1,0 +1,13 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { CheckCircle2, Send } from 'lucide-react';
+
+export default function FeedbackPage() {
+  const [form, setForm] = useState({ email: '', rating: 5, message: '' });
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const submit = async event => { event.preventDefault(); setError(''); const response = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) }); const data = await response.json(); if (!response.ok || data.error) { setError(data.error || 'Không thể gửi feedback.'); return; } setSent(true); };
+  return <main className="min-h-screen bg-slate-50 text-slate-900 px-6 py-16"><div className="max-w-xl mx-auto"><Link href="/" className="font-bold text-xl">WangHie</Link>{sent ? <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center mt-16"><CheckCircle2 className="mx-auto text-emerald-500" size={34} /><h1 className="text-2xl font-bold mt-4">Cảm ơn bạn</h1><p className="text-slate-600 mt-2">Feedback đã được ghi nhận.</p><Link href="/" className="inline-flex text-blue-600 font-semibold mt-6">Về trang chủ</Link></div> : <form className="bg-white border border-slate-200 rounded-2xl p-7 mt-16" onSubmit={submit}><p className="text-xs uppercase tracking-widest text-slate-500">Product feedback</p><h1 className="text-3xl font-bold mt-3">Giúp WangHie tốt hơn</h1><p className="text-slate-600 mt-2">Chia sẻ điều bạn thích hoặc điểm cần cải thiện.</p><div className="space-y-4 mt-7"><input className="w-full border border-slate-300 rounded-lg px-3 py-2.5" type="email" placeholder="Email (không bắt buộc)" value={form.email} onChange={event => setForm(current => ({ ...current, email: event.target.value }))} /><select className="w-full border border-slate-300 rounded-lg px-3 py-2.5" value={form.rating} onChange={event => setForm(current => ({ ...current, rating: Number(event.target.value) }))}><option value={5}>5 — Rất tốt</option><option value={4}>4 — Tốt</option><option value={3}>3 — Ổn</option><option value={2}>2 — Cần cải thiện</option><option value={1}>1 — Chưa phù hợp</option></select><textarea className="w-full border border-slate-300 rounded-lg px-3 py-2.5" rows={6} required minLength={10} placeholder="Feedback của bạn..." value={form.message} onChange={event => setForm(current => ({ ...current, message: event.target.value }))} />{error && <p className="text-sm text-red-600">{error}</p>}<button className="inline-flex items-center gap-2 bg-blue-600 text-white rounded-lg px-4 py-2.5 font-semibold" type="submit"><Send size={15} /> Gửi feedback</button></div></form>}</div></main>;
+}

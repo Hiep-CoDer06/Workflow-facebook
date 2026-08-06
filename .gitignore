@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.next-stale-cache/
+.vercel/
+.env*
+!.env.example
+!.env.local.example
+data.db*
+*.log
+coverage/
+
+.vercel
+.env*

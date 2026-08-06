@@ -1,0 +1,1 @@
+export default function Loading() { return <div className="workspace-page"><div className="workspace-skeleton-heading" /><div className="workspace-skeleton-grid">{Array.from({ length: 5 }).map((_, index) => <div className="skeleton-card" key={index} />)}</div></div>; }
